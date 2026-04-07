@@ -13,3 +13,4 @@ python-dotenv
 requests
 gradio
 pydantic
+huggingface-hub

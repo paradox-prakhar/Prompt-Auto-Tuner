@@ -14,7 +14,8 @@ class HFInferenceClient:
     """
     def __init__(self, model_id="Qwen/Qwen2.5-7B-Instruct", cache_dir=".cache/hf_responses", token=None):
         self.model_id = model_id
-        self.token = token or os.getenv("HF_TOKEN")
+        # Use provided token if it exists and is not whitespace; otherwise fall back to ENV
+        self.token = token if (token and token.strip()) else os.getenv("HF_TOKEN")
         self.client = InferenceClient(model=self.model_id, token=self.token)
         self.cache_dir = cache_dir
         
