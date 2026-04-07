@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.tox/
+.coverage
+.cache/
+
+# ML/RL Artifacts
+.cache/hf_responses/
+new_scaler/

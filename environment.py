@@ -1,81 +1,107 @@
 import gymnasium as gym
 from gymnasium import spaces
 import numpy as np
-from openai import OpenAI
+import torch
 import config
 import reward_model
+from hf_client import HFInferenceClient
 
-class PromptEnv(gym.Env):
+class PromptOptimizationEnv(gym.Env):
     """
     Expert Gymnasium Environment for Prompt Optimization.
-    Compliant with the 'OpenEnv' standard for submission validation.
+    Returns torch.Tensors for seamless integration with Policy Networks.
     """
-    def __init__(self):
-        super(PromptEnv, self).__init__()
+    def __init__(self, model_id="meta-llama/Llama-3-8B-Instruct", hf_token=None):
+        super(PromptOptimizationEnv, self).__init__()
         self.cfg = config.get_config()
-        self.client = OpenAI(
-            base_url=self.cfg["API_BASE_URL"],
-            api_key=self.cfg["HF_TOKEN"]
-        )
+        self.hf_client = HFInferenceClient(model_id=model_id, token=hf_token)
         
-        # Action Space: 5 modifiers
+        # Action Space: 5 distinct prompt engineering strategies
         self.action_space = spaces.Discrete(5)
-        # Observation Space: 128-dim simulated state
+        # Observation Space: 128-dim state (simulated)
         self.observation_space = spaces.Box(low=0, high=1, shape=(128,), dtype=np.float32)
         
         self.current_prompt = "Extract user data as JSON."
+        self.base_prompt = self.current_prompt
         self.current_step = 0
-        self.max_steps = 3
+        self.max_steps = 5
+        self.target = {"name": "Sanjay", "role": "Dev"}
+        self.input_text = "The user is Sanjay, working as a Dev."
 
     def reset(self, seed=None, options=None):
-        """Resets the environment to the default state."""
+        """Resets the environment and returns the initial state as a Tensor."""
         super().reset(seed=seed)
         self.current_step = 0
-        self.current_prompt = "Extract user data as JSON."
+        
+        if options:
+            if "seed_prompt" in options:
+                self.current_prompt = options["seed_prompt"]
+                self.base_prompt = self.current_prompt
+            if "training_data" in options and len(options["training_data"]) > 0:
+                td = options["training_data"][0]
+                self.input_text = td.get("input", self.input_text)
+                self.target = td.get("expected", td.get("expected_keywords", self.target))
+
         return self._get_obs(), {}
 
     def _get_obs(self):
-        """Simulated observation space (state)."""
-        return np.random.rand(128).astype(np.float32)
+        """Returns a 128-dim simulated state as a torch.Tensor."""
+        obs = np.random.rand(128).astype(np.float32)
+        return torch.from_numpy(obs).unsqueeze(0) # [1, 128] for policy net
 
     def step(self, action):
-        """
-        Applies a prompt modifier, calls the LLM, and calculates the reward.
-        """
+        """Applies a modifier, queries target model, and calculates reward."""
         self.current_step += 1
         
+        # ── Action Space: Prompt Modifiers ──
         modifiers = [
-            "Be concise.",
-            "Use valid JSON.",
-            "Explain keys.",
-            "Include 'id'.",
-            "Focus strictly on data extraction."
+            "Respond ONLY with valid JSON.",
+            "Be extremely concise.",
+            "Preserve exact keyword mapping.",
+            "Use a professional coding persona.",
+            "Structure as a minimal key-value pair."
         ]
         
-        # Apply Modification
         mod = modifiers[action]
-        self.current_prompt = f"{self.current_prompt}. {mod}"
+        self.current_prompt = f"{self.base_prompt}\nInstruction: {mod}"
         
-        # Remote Inference using OpenAI Client (Mandatory Requirement)
-        response = self.client.chat.completions.create(
-            model=self.cfg["MODEL_NAME"],
-            messages=[{"role": "user", "content": self.current_prompt}],
-            max_tokens=150
-        )
-        output_data = response.choices[0].message.content.strip()
+        # Build the full query for the model
+        full_query = f"{self.current_prompt}\n\nInput: {self.input_text}"
+        
+        # ── Call HF API via hf_client (Robust with Cache) ──
+        try:
+            output_data = self.hf_client.query_model(full_query)
+        except Exception as e:
+            output_data = f"ERROR: {str(e)}"
 
-        # Grader Logic (Mandatory Requirement)
-        target = {"name": "Sanjay", "role": "Dev"}
-        reward = reward_model.grade(output_data, target)
-        
+        # ── Grade the response ──
+        if isinstance(self.target, dict):
+            reward = reward_model.grade(output_data, self.target)
+        elif isinstance(self.target, list):
+            # Keyword matching fallback
+            matches = sum(1 for kw in self.target if str(kw).lower() in output_data.lower())
+            reward = round(matches / len(self.target), 2) if self.target else 0.0
+        else:
+            reward = 0.0
+
         terminated = self.current_step >= self.max_steps
         truncated = False
         
-        return self._get_obs(), reward, terminated, truncated, {"output": output_data}
+        info = {
+            "output": output_data,
+            "prompt": self.current_prompt,
+            "reward": reward
+        }
+        
+        return self._get_obs(), reward, terminated, truncated, info
 
-# Local Integration Test
+# Compatibility Alias
+PromptEnv = PromptOptimizationEnv
+
+# Local Test
 if __name__ == "__main__":
-    env = PromptEnv()
+    env = PromptOptimizationEnv()
     obs, info = env.reset()
-    print(f"--- [ENV STATUS] Initialization Clear ---")
-    print(f"Observation Shape: {obs.shape}")
+    print(f"--- [ENV] Ready. Observation Shape: {obs.shape} ---")
+    _, rew, _, _, info = env.step(1)
+    print(f"Step Test -> Reward: {rew} | Output: {info['output'][:40]}...")
