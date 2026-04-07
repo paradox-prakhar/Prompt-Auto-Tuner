@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-auto-tuner"
+version = "1.0.0"
+description = "RL-based LLP Prompt Auto-Tuner"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "torch",
+    "transformers",
+    "trl",
+    "gymnasium",
+    "numpy",
+    "openai",
+    "fastapi",
+    "uvicorn",
+    "python-dotenv",
+    "requests",
+    "gradio",
+    "pydantic",
+    "huggingface-hub"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest"
+]
