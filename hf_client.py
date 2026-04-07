@@ -12,8 +12,8 @@ class HFInferenceClient:
     Expert Hugging Face Inference API Client with integrated caching and retry logic.
     Optimized for 'No-GPU' environments by offloading heavy inference to the cloud.
     """
-    def __init__(self, model_id="meta-llama/Llama-3-8B-Instruct", cache_dir=".cache/hf_responses", token=None):
-        self.api_url = f"https://api-inference.huggingface.co/models/{model_id}"
+    def __init__(self, model_id="meta-llama/Meta-Llama-3-8B-Instruct", cache_dir=".cache/hf_responses", token=None):
+        self.api_url = f"https://router.huggingface.co/hf-inference/models/{model_id}"
         self.token = token or os.getenv("HF_TOKEN")
         self.headers = {"Authorization": f"Bearer {self.token}"}
         self.cache_dir = cache_dir

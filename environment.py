@@ -11,7 +11,7 @@ class PromptOptimizationEnv(gym.Env):
     Expert Gymnasium Environment for Prompt Optimization.
     Returns torch.Tensors for seamless integration with Policy Networks.
     """
-    def __init__(self, model_id="meta-llama/Llama-3-8B-Instruct", hf_token=None):
+    def __init__(self, model_id="meta-llama/Meta-Llama-3-8B-Instruct", hf_token=None):
         super(PromptOptimizationEnv, self).__init__()
         self.cfg = config.get_config()
         self.hf_client = HFInferenceClient(model_id=model_id, token=hf_token)
