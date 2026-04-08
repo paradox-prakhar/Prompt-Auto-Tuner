@@ -37,7 +37,7 @@ def compute_multi_level_reward(output, expected, schema=None):
 
     final_score = round(min(score, 1.0), 2)
     # Ensure score is STRICTLY between 0 and 1
-    clamped_score = max(0.01, min(0.99, final_score))
+    clamped_score = max(0.001, min(0.999, final_score))
     return clamped_score, hints
 
 # Backwards compatibility alias

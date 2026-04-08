@@ -49,13 +49,13 @@ class LLMJudge:
             if match:
                 score_raw = int(match.group(1))
                 # Normalize to 0-1.0 and ensure it is strictly between 0 and 1
-                normalized_score = max(0.01, min(0.99, score_raw / 10.0))
+                normalized_score = max(0.001, min(0.999, score_raw / 10.0))
                 return normalized_score, response_text.split("|")[-1].strip()
             
             return 0.5, "Could not find numeric score in judge response."
         except Exception as e:
             print(f"Judge Error: {e}")
-            return 0.01, str(e)
+            return 0.001, str(e) # Clamped error score
 
 # Example Usage
 if __name__ == "__main__":
