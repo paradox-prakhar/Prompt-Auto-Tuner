@@ -9,14 +9,26 @@ app_port: 7860
 ---
 
 # LLM Prompt Auto-Tuner
-Compliance-ready prompt optimization system.
+RL-style prompt optimization system for Hugging Face-hosted models.
 
-## 🚀 Usage
+## Project Structure
 
-This project is packaged with convenient CLI commands:
+This project is organized around a small prompt-optimization environment:
 
-- **Launch Dashboard**: `tuner-ui`
-- **Run Evaluation Tasks**: `tuner-inference`
+- `app.py`: Hugging Face Space entrypoint with FastAPI + Gradio UI
+- `reward_model.py`: output grader used to score model responses
+- `env/`: environment logic and prompt actions
+- `tasks/`: task loaders
+- `data/`: sample training and evaluation examples
+- `utils/`: prompt helpers and Hugging Face API client
+- `tests/`: lightweight grader and environment tests
 
-Alternatively, you can run the app directly using `python app.py`.
+## Usage
 
+Run the dashboard with:
+
+- `tuner-ui`
+
+Or start it directly with:
+
+- `python app.py`

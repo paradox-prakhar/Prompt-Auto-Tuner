@@ -1,0 +1,14 @@
+[
+  {
+    "input": "Extract sentiment: I love this product!",
+    "expected": {
+      "sentiment": "positive"
+    }
+  },
+  {
+    "input": "Extract sentiment: This service is terrible.",
+    "expected": {
+      "sentiment": "negative"
+    }
+  }
+]

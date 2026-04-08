@@ -1,0 +1,16 @@
+[
+  {
+    "input": "Extract job and city: I am a coder from NYC.",
+    "expected": {
+      "job": "coder",
+      "city": "NYC"
+    }
+  },
+  {
+    "input": "Extract company and role: Maya works as a designer at Pixel Labs.",
+    "expected": {
+      "company": "Pixel Labs",
+      "role": "designer"
+    }
+  }
+]

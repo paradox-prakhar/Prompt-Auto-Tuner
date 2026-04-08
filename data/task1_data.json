@@ -1,0 +1,16 @@
+[
+  {
+    "input": "Extract name and age: Sanjay is 25 years old.",
+    "expected": {
+      "name": "Sanjay",
+      "age": 25
+    }
+  },
+  {
+    "input": "Extract the product and price: The laptop costs 799 dollars.",
+    "expected": {
+      "product": "laptop",
+      "price": 799
+    }
+  }
+]

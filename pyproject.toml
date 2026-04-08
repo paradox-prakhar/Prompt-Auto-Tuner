@@ -5,16 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "prompt-auto-tuner"
 version = "1.0.0"
-description = "RL-based LLP Prompt Auto-Tuner"
+description = "RL-style prompt auto-tuner for Hugging Face inference models"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
     "torch",
-    "transformers",
-    "trl",
     "gymnasium",
     "numpy",
-    "openai",
     "fastapi",
     "uvicorn",
     "python-dotenv",
@@ -25,7 +22,6 @@ dependencies = [
 ]
 
 [project.scripts]
-tuner-inference = "inference:run_inference"
 tuner-ui = "app:start"
 
 [project.optional-dependencies]
