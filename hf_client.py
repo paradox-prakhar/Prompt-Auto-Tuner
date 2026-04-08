@@ -1,27 +1,30 @@
 import os
 import json
 import time
+import requests
 from dotenv import load_dotenv
-from huggingface_hub import InferenceClient
 
 # Load Environment Variables (.env)
 load_dotenv()
 
 class HFInferenceClient:
     """
-    Expert Hugging Face Inference API Client powered by the official SDK.
-    Includes persistent caching, automatic retry logic, and strict token validation.
+    Expert Hugging Face Inference API Client powered by direct REST requests.
+    Bypasses SDK-specific version bugs and signature changes.
     """
     def __init__(self, model_id="Qwen/Qwen2.5-0.5B-Instruct", cache_dir=".cache/hf_responses", token=None):
         self.model_id = model_id
         # Strict Token Lookup: UI -> Space Secret -> .env
         self.token = token if (token and token.strip()) else os.getenv("HF_TOKEN")
         
+        # Mandatory Hugging Face Router endpoint (api-inference.huggingface.co is deprecated)
+        self.api_url = "https://router.huggingface.co/hf-inference/v1/chat/completions"
+        self.headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
+        # Add wait-for-model header globally
+        self.headers["X-Wait-For-Model"] = "true"
+        
         if not self.token:
-            self.client = None
             print("⚠️ WARNING: HF_TOKEN is missing. Please add it to your Space Secrets or .env file.")
-        else:
-            self.client = InferenceClient(model=self.model_id, token=self.token)
         
         self.cache_dir = cache_dir
         
@@ -50,17 +53,31 @@ class HFInferenceClient:
             except Exception:
                 pass
 
-        # Use the official SDK for robust generation
+        # Use V1 Chat Completion endpoint for 100% stability across environments
         retries = 3
         for attempt in range(retries):
             try:
-                # Use Chat Completion for Instruct models (they are not mapped to text-generation)
-                response = self.client.chat_completion(
-                    messages=[{"role": "user", "content": prompt}], 
-                    max_tokens=max_new_tokens
-                )
+                payload = {
+                    "model": self.model_id,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": max_new_tokens,
+                    "stream": False
+                }
                 
-                generated_text = response.choices[0].message.content.strip()
+                response = requests.post(self.api_url, headers=self.headers, json=payload, timeout=60)
+                
+                # Check for errors
+                if response.status_code != 200:
+                    raise Exception(f"HTTP {response.status_code}: {response.text}")
+
+                # Handle OpenAI-compatible response logic
+                data = response.json()
+                if "choices" in data and len(data["choices"]) > 0:
+                    generated_text = data["choices"][0]["message"]["content"]
+                else:
+                    generated_text = str(data)
+                
+                generated_text = generated_text.strip()
                 
                 # Update Cache
                 if use_cache:
@@ -71,6 +88,19 @@ class HFInferenceClient:
 
             except Exception as e:
                 error_msg = str(e)
+                
+                # Log RAW Traceback for deep debugging
+                try:
+                    import traceback
+                    with open("hf_debug.log", "a", encoding="utf-8") as debug_file:
+                        debug_file.write(f"\n--- {time.ctime()} ---\n")
+                        debug_file.write(f"Model: {self.model_id}\n")
+                        debug_file.write(f"Prompt Tail: {prompt[-100:] if len(prompt) > 100 else prompt}\n")
+                        debug_file.write(traceback.format_exc())
+                        debug_file.write("---------------------------\n")
+                except:
+                    pass
+
                 if "403 Forbidden" in error_msg or "permissions" in error_msg.lower():
                     return "ERROR: Your HF_TOKEN lacks 'Make calls to Inference Providers' permission or the model is Gated (like Llama/Mistral). Please check your token settings and model access."
                 elif "401 Unauthorized" in error_msg or "Invalid token" in error_msg:
@@ -83,7 +113,7 @@ class HFInferenceClient:
                 elif attempt < retries - 1:
                     time.sleep(2)
                 else:
-                    return f"ERROR: HF SDK Error - {error_msg}. (Try switching to a smaller model like Qwen/Qwen2.5-0.5B-Instruct in the UI)"
+                    return f"ERROR: HF SDK Error - {error_msg}. (Check hf_debug.log for full details. Try switching to a smaller model in the UI)"
 
 # Standalone Test logic
 if __name__ == "__main__":
