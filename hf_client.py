@@ -12,7 +12,7 @@ class HFInferenceClient:
     Expert Hugging Face Inference API Client powered by the official SDK.
     Includes persistent caching, automatic retry logic, and strict token validation.
     """
-    def __init__(self, model_id="mistralai/Mistral-7B-Instruct-v0.3", cache_dir=".cache/hf_responses", token=None):
+    def __init__(self, model_id="Qwen/Qwen2.5-0.5B-Instruct", cache_dir=".cache/hf_responses", token=None):
         self.model_id = model_id
         # Strict Token Lookup: UI -> Space Secret -> .env
         self.token = token if (token and token.strip()) else os.getenv("HF_TOKEN")
@@ -72,7 +72,9 @@ class HFInferenceClient:
             except Exception as e:
                 error_msg = str(e)
                 if "403 Forbidden" in error_msg or "permissions" in error_msg.lower():
-                    return "ERROR: Your HF_TOKEN lacks 'Make calls to Inference Providers' permission! Please create a new Token and check that box."
+                    return "ERROR: Your HF_TOKEN lacks 'Make calls to Inference Providers' permission or the model is Gated (like Llama/Mistral). Please check your token settings and model access."
+                elif "401 Unauthorized" in error_msg or "Invalid token" in error_msg:
+                    return "ERROR: Invalid HF_TOKEN. Please update it in your Space Secrets or .env file."
                 elif "503" in error_msg or "Model is loading" in error_msg:
                     # Handle cooling/loading states by waiting
                     wait_time = (attempt + 1) * 10
@@ -81,7 +83,7 @@ class HFInferenceClient:
                 elif attempt < retries - 1:
                     time.sleep(2)
                 else:
-                    return f"ERROR: HF SDK Error - {error_msg}"
+                    return f"ERROR: HF SDK Error - {error_msg}. (Try switching to a smaller model like Qwen/Qwen2.5-0.5B-Instruct in the UI)"
 
 # Standalone Test logic
 if __name__ == "__main__":

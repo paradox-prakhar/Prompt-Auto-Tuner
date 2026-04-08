@@ -130,7 +130,7 @@ with gr.Blocks(theme=ocean_theme, title="Prompt Auto-Tuner Dashboard") as demo:
 
             model_id = gr.Textbox(
                 label="Target Model ID",
-                value="mistralai/Mistral-7B-Instruct-v0.3",
+                value="Qwen/Qwen2.5-0.5B-Instruct",
                 info="Any model available on HF Inference API (Non-gated recommended)"
             )
 
