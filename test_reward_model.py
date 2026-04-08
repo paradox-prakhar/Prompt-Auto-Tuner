@@ -24,7 +24,7 @@ def run_tests():
             "response": 'Name: John Doe, Age: 29',
             "expected": {"name": "John Doe", "age": 29},
             "schema": None,
-            "expected_reward_min": 0.0
+            "expected_reward_min": 0.01 # Clamped minimum
         },
         {
             "name": "Missing Key",

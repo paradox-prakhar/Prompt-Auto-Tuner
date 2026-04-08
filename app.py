@@ -42,6 +42,9 @@ from ui import demo
 app = gr.mount_gradio_app(app, demo, path="/")
 
 
-if __name__ == "__main__":
-    # Validator expects port 7860
+def start():
+    """Entry point for the tuner-ui script."""
     uvicorn.run(app, host="0.0.0.0", port=7860)
+
+if __name__ == "__main__":
+    start()

@@ -24,6 +24,10 @@ dependencies = [
     "huggingface-hub"
 ]
 
+[project.scripts]
+tuner-inference = "inference:run_inference"
+tuner-ui = "app:start"
+
 [project.optional-dependencies]
 dev = [
     "pytest"

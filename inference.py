@@ -18,7 +18,8 @@ def run_inference():
     tasks = [
         {"name": "json_extraction", "input": "Extract name and age: Sanjay is 25.", "target": {"name": "Sanjay", "age": 25}},
         {"name": "key_value_pairs", "input": "Extract job and city: I am a coder from NYC.", "target": {"job": "coder", "city": "NYC"}},
-        {"name": "classification", "input": "Is this positive? 'I love this!'", "target": {"sentiment": "positive"}}
+        {"name": "classification", "input": "Is this positive? 'I love this!'", "target": {"sentiment": "positive"}},
+        {"name": "entity_recognition", "input": "Identify the organization: I work at OpenAI.", "target": {"organization": "OpenAI"}}
     ]
 
     total_score = 0.0

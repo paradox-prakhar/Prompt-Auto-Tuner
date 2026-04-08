@@ -46,9 +46,13 @@ def run_optimization(hf_token, model_id, seed_prompt, training_data):
 
     # 1. Setup Environment
     env = PromptOptimizationEnv(
-        model_id=model_id if model_id else "meta-llama/Llama-2-7b-hf",
+        model_id=model_id if model_id else "mistralai/Mistral-7B-Instruct-v0.3",
         hf_token=hf_token
     )
+    
+    if not env.hf_client.token:
+        yield "⚠️ Missing Token", "0.00", "❌ ERROR: HF_TOKEN is missing!\n\nPlease add your Hugging Face Token to the Space Secrets or the .env file to enable optimization."
+        return
     policy = PolicyNetwork()
     trainer = PPOTrainer(env, policy)
     
@@ -126,7 +130,7 @@ with gr.Blocks(theme=ocean_theme, title="Prompt Auto-Tuner Dashboard") as demo:
 
             model_id = gr.Textbox(
                 label="Target Model ID",
-                value="Qwen/Qwen2.5-7B-Instruct",
+                value="mistralai/Mistral-7B-Instruct-v0.3",
                 info="Any model available on HF Inference API (Non-gated recommended)"
             )
 

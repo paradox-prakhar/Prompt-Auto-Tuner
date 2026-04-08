@@ -80,9 +80,10 @@ class PromptOptimizationEnv(gym.Env):
         elif isinstance(self.target, list):
             # Keyword matching fallback
             matches = sum(1 for kw in self.target if str(kw).lower() in output_data.lower())
-            reward = round(matches / len(self.target), 2) if self.target else 0.0
+            raw_reward = round(matches / len(self.target), 2) if self.target else 0.0
+            reward = max(0.01, min(0.99, raw_reward))
         else:
-            reward = 0.0
+            reward = 0.01 # Minimal score instead of 0.0
 
         terminated = self.current_step >= self.max_steps
         truncated = False

@@ -14,7 +14,7 @@ def get_config(hf_token=None):
 
     config = {
         "API_BASE_URL": url,
-        "MODEL_NAME": os.environ.get("MODEL_NAME", "Qwen/Qwen2.5-7B-Instruct"),
+        "MODEL_NAME": os.environ.get("MODEL_NAME", "mistralai/Mistral-7B-Instruct-v0.3"),
         "HF_TOKEN": token
     }
 
